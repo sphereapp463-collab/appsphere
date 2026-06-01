@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App Sphere | بوشاقور معاذ</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0a21c0;
+            --primary-light: #1e3af0;
+            --secondary: #00b4d8;
+            --accent: #ff6b6b;
+            --dark: #0b0b1a;
+            --light: #f0f4ff;
+            --white: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --gradient-main: linear-gradient(135deg, #0a21c0 0%, #00b4d8 100%);
+            --shadow-sm: 0 8px 20px rgba(10, 33, 192, 0.08);
+            --shadow-md: 0 15px 35px rgba(10, 33, 192, 0.12);
+            --radius-md: 24px;
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        #app { display: flex; flex-direction: column; height: 100%; }
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 100px;
+            background: radial-gradient(circle at 30% 40%, rgba(10, 33, 192, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(0, 180, 216, 0.06) 0%, transparent 50%);
+        }
+        .page { display: none; animation: fadeIn 0.25s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .desktop-nav {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 12px 25px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .desktop-nav .nav-logo {
+            font-size: 26px;
+            font-weight: 900;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .desktop-nav .nav-links { display: flex; gap: 8px; }
+        .desktop-nav button {
+            background: none; border: none; font-family: inherit; font-weight: 600;
+            padding: 10px 20px; border-radius: 30px; cursor: pointer;
+            color: var(--text); transition: var(--transition); font-size: 0.95rem;
+        }
+        .desktop-nav button.active { background: var(--gradient-main); color: white; }
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(0,0,0,0.08);
+            padding: 10px 5px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.08);
+            z-index: 999;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--text-muted); font-size: 0.7rem; font-weight: 600;
+            background: none; border: none; cursor: pointer; font-family: inherit;
+            padding: 8px 14px; border-radius: 18px; transition: var(--transition);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: var(--primary); background: rgba(10,33,192,0.08); }
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+        .hero { text-align: center; padding: 50px 20px 30px; }
+        .hero h1 {
+            font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900;
+            background: linear-gradient(to right, #0a21c0, #00b4d8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 1rem;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+            transition: var(--transition); border: none; cursor: pointer; margin: 6px;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--gradient-main); color: white; box-shadow: 0 10px 20px rgba(10,33,192,0.4); }
+        .btn-accent { background: var(--accent); color: white; }
+        .about-section {
+            background: white; border-radius: var(--radius-md); padding: 30px 25px;
+            margin: 15px 15px 25px; box-shadow: var(--shadow-sm); text-align: center;
+        }
+        .about-section h2 { font-size: 2rem; margin-bottom: 10px; }
+        .founder-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #f1f5f9; padding: 8px 18px; border-radius: 40px;
+            font-weight: 700; margin-top: 10px;
+        }
+        .section-title { text-align: center; font-size: 2rem; font-weight: 900; margin-bottom: 25px; }
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px; margin-top: 20px;
+        }
+        .project-card {
+            background: white; border-radius: var(--radius-md); padding: 25px;
+            text-align: center; box-shadow: var(--shadow-sm);
+        }
+        .order-form {
+            background: white; border-radius: var(--radius-md); padding: 30px;
+            max-width: 550px; margin: 0 auto; box-shadow: var(--shadow-md);
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 16px; border-radius: 25px;
+            border: 1px solid #e2e8f0; font-family: inherit; background: #f8fafc;
+        }
+        .footer-note { text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem; }
+        .instagram-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            color: white; padding: 12px 25px; border-radius: 50px;
+            font-weight: 700; text-decoration: none; margin: 15px 0;
+        }
+        .faq-box {
+            background: white; border-radius: var(--radius-md); padding: 30px;
+            max-width: 700px; margin: 0 auto; box-shadow: var(--shadow-md);
+        }
+        .faq-item {
+            margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px;
+        }
+        .faq-item:last-child { border-bottom: none; margin-bottom: 0; }
+        .faq-item h3 { font-size: 1.2rem; margin-bottom: 8px; color: var(--primary); }
+        .faq-item p { color: var(--text-muted); line-height: 1.7; }
+        @media (min-width: 769px) {
+            .desktop-nav { display: flex; }
+            .bottom-nav { display: none; }
+            .content-area { padding-top: 100px; padding-bottom: 30px; }
+        }
+        @media (max-width: 768px) {
+            .desktop-nav { display: none; }
+            .bottom-nav { display: flex; }
+            .content-area { padding-top: 10px; padding-bottom: 100px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <nav class="desktop-nav" id="desktopNav">
+        <span class="nav-logo">App Sphere</span>
+        <div class="nav-links">
+            <button data-page="home" class="active">الرئيسية</button>
+            <button data-page="projects">مشاريعنا</button>
+            <button data-page="order">طلب موقع</button>
+            <button data-page="faq">❓ أسئلة شائعة</button>
+        </div>
+    </nav>
+
+    <main class="content-area" id="contentArea">
+        <div id="home-page" class="page active">
+            <div class="hero">
+                <h1>نبتكر للمستقبل الرقمي</h1>
+                <p>تطبيقات ويب وهواتف بمعايير عالمية، من تطوير <strong>بوشاقور معاذ</strong>.</p>
+                <button class="btn btn-primary" data-page="projects">📱 تصفح المشاريع</button>
+                <button class="btn btn-accent" data-page="order">📩 اطلب موقعك</button>
+            </div>
+            <div class="about-section">
+                <h2>من نحن</h2>
+                <p>App Sphere وكالة رقمية أسسها المطور <strong>بوشاقور معاذ</strong>.</p>
+                <div class="founder-badge">
+                    <i class="fas fa-user-circle"></i>
+                    <span>المطور: <strong>بوشاقور معاذ</strong></span>
+                </div>
+            </div>
+            <div class="container" style="padding:0 20px;">
+                <h2 class="section-title">لماذا يثق بنا العملاء؟</h2>
+                <div class="projects-grid">
+                    <div class="project-card"><i class="fas fa-bolt" style="font-size:2.5rem; color:#fbbf24;"></i><h3>⚡ تجربة فائقة</h3><p>تصاميم سلسة وسريعة.</p></div>
+                    <div class="project-card"><i class="fas fa-mobile-alt" style="font-size:2.5rem; color:#3b82f6;"></i><h3>📱 توافق كامل</h3><p>مع جميع الأجهزة.</p></div>
+                    <div class="project-card"><i class="fas fa-lock" style="font-size:2.5rem; color:#10b981;"></i><h3>🔒 أمان واستقرار</h3><p>حلول تحمي بياناتك.</p></div>
+                </div>
+            </div>
+            <div class="footer-note">
+                <p>تابعنا على إنستغرام</p>
+                <a href="https://www.instagram.com/app_sphere?igsh=MXZ5eTQ2eTkyYjFseA==" target="_blank" class="instagram-btn"><i class="fab fa-instagram"></i> App Sphere</a>
+                <p>© 2026 App Sphere - بوشاقور معاذ</p>
+            </div>
+        </div>
+
+        <div id="projects-page" class="page">
+            <div class="container">
+                <h2 class="section-title">مشاريع ومنشورات متميزة</h2>
+                <div class="projects-grid">
+                    <div class="project-card"><i class="fas fa-mobile-alt" style="font-size:3rem;"></i><h3>تطبيق طلبات</h3><p>واجهات سلسة ونظام دفع.</p></div>
+                    <div class="project-card"><i class="fas fa-chart-line" style="font-size:3rem;"></i><h3>منصة تحليلات</h3><p>لوحات بيانات تفاعلية.</p></div>
+                    <div class="project-card"><i class="fas fa-globe" style="font-size:3rem;"></i><h3>موقع مؤسسي</h3><p>تصميم متعدد اللغات.</p></div>
+                    <div class="project-card"><i class="fas fa-shield-alt" style="font-size:3rem;"></i><h3>نظام حماية</h3><p>أمن سيبراني متطور.</p></div>
+                </div>
+            </div>
+            <div class="footer-note">© بوشاقور معاذ - App Sphere</div>
+        </div>
+
+        <div id="order-page" class="page">
+            <div class="container">
+                <h2 class="section-title">📩 اطلب موقعك الآن</h2>
+                <div class="order-form">
+                    <div class="form-group"><label>الاسم الكامل</label><input type="text" id="orderName" placeholder="بوشاقور معاذ"></div>
+                    <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="orderEmail" placeholder="example@mail.com"></div>
+                    <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="orderPhone" placeholder="+213..."></div>
+                    <div class="form-group"><label>نوع المشروع</label><select id="orderType"><option>موقع تعريفي</option><option>متجر إلكتروني</option><option>تطبيق ويب</option><option>تطبيق جوال</option></select></div>
+                    <div class="form-group"><label>وصف المشروع</label><textarea id="orderDesc" rows="3" placeholder="اشرح فكرة مشروعك..."></textarea></div>
+                    <button class="btn btn-primary" id="submitOrderBtn" style="width:100%;"><i class="fas fa-paper-plane"></i> إرسال الطلب</button>
+                    <div id="orderMessage" style="text-align:center; margin-top:12px; font-weight:600;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="faq-page" class="page">
+            <div class="container">
+                <h2 class="section-title">❓ الأسئلة الشائعة</h2>
+                <div class="faq-box">
+                    <div class="faq-item">
+                        <h3>📌 ما هي خدمات App Sphere؟</h3>
+                        <p>نقدم تصميم وتطوير مواقع ويب، تطبيقات جوال، متاجر إلكترونية، وأنظمة تحليلية مخصصة حسب طلب العميل.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>⏳ كم يستغرق إنجاز المشروع؟</h3>
+                        <p>المدة تعتمد على حجم المشروع، لكن المتوسط بين 5 أيام و 3 أسابيع. نلتزم دائماً بالتسليم في الوقت المتفق عليه.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>💳 ما هي طرق الدفع المتاحة؟</h3>
+                        <p>ندعم الدفع عبر البطاقات البنكية، PayPal، وBaridiMob. كما نوفر خطط تقسيط ميسّرة للمشاريع الكبيرة.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>🛠️ هل تقدمون دعم ما بعد التسليم؟</h3>
+                        <p>نعم، نوفر فترة ضمان وصيانة مجانية لمدة 30 يوماً بعد التسليم، وحزم دعم سنوية اختيارية بعدها.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h3>📞 كيف يمكنني تتبع مراحل مشروعي؟</h3>
+                        <p>نمنحك لوحة تحكم خاصة لمتابعة سير العمل، مع إشعارات أسبوعية وإمكانية التواصل المباشر مع المطور بوشاقور معاذ.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-note">© بوشاقور معاذ - App Sphere</div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-page="projects"><i class="fas fa-briefcase"></i><span>مشاريعنا</span></button>
+        <button class="nav-item" data-page="order"><i class="fas fa-paper-plane"></i><span>الطلب</span></button>
+        <button class="nav-item" data-page="faq"><i class="fas fa-question-circle"></i><span>أسئلة شائعة</span></button>
+    </nav>
+</div>
+
+<script>
+    (function() {
+        // ============== إعدادات التيليجرام المعمدة ==============
+        const TELEGRAM_BOT_TOKEN = '8686022510:AAHncszSYYzN_SkCILlJIRz8iD5eAw4UOiA';
+        const TELEGRAM_CHAT_ID = '8546402623'; 
+        // =======================================================
+
+        const pages = {
+            home: document.getElementById('home-page'),
+            projects: document.getElementById('projects-page'),
+            order: document.getElementById('order-page'),
+            faq: document.getElementById('faq-page')
+        };
+        const allTriggers = document.querySelectorAll('[data-page]');
+        const bottomItems = document.querySelectorAll('#bottomNav .nav-item');
+        const desktopButtons = document.querySelectorAll('#desktopNav button');
+        const contentArea = document.getElementById('contentArea');
+
+        function switchPage(pageId) {
+            Object.values(pages).forEach(p => p.classList.remove('active'));
+            if (pages[pageId]) pages[pageId].classList.add('active');
+            bottomItems.forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
+            desktopButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+            contentArea.scrollTop = 0;
+        }
+
+        allTriggers.forEach(el => {
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.dataset.page;
+                if (pageId) switchPage(pageId);
+            });
+        });
+
+        // معالجة وإرسال طلبات المواقع
+        document.getElementById('submitOrderBtn')?.addEventListener('click', async function() {
+            const name = document.getElementById('orderName').value.trim();
+            const email = document.getElementById('orderEmail').value.trim();
+            const phone = document.getElementById('orderPhone').value.trim();
+            const type = document.getElementById('orderType').value;
+            const desc = document.getElementById('orderDesc').value.trim();
+            const msgBox = document.getElementById('orderMessage');
+            
+            if (!name || !email || !phone || !desc) {
+                msgBox.style.color = 'red';
+                msgBox.textContent = 'يرجى ملء جميع الحقول المطلوبة.';
+                return;
+            }
+
+            msgBox.style.color = 'var(--text-muted)';
+            msgBox.textContent = 'جاري إرسال طلبك...';
+
+            const message = `📩 طلب جديد من موقع App Sphere:\n\n` +
+                `👤 الاسم: ${name}\n📧 البريد: ${email}\n📞 الهاتف: ${phone}\n📦 النوع: ${type}\n📝 الوصف: ${desc}`;
+
+            try {
+                const response = await fetch(
+                    `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: message
+                        })
+                    }
+                );
+                const result = await response.json();
+                if (result.ok) {
+                    msgBox.style.color = 'green';
+                    msgBox.textContent = '✅ تم إرسال طلبك بنجاح! سنتواصل معك قريباً.';
+                    document.getElementById('orderName').value = '';
+                    document.getElementById('orderEmail').value = '';
+                    document.getElementById('orderPhone').value = '';
+                    document.getElementById('orderDesc').value = '';
+                } else {
+                    throw new Error('فشل الإرسال عبر خادم تيليجرام');
+                }
+            } catch (error) {
+                msgBox.style.color = 'red';
+                msgBox.textContent = '❌ عذراً، حدث خطأ أثناء إرسال الطلب. يرجى مراجعة الاتصال.';
+            }
+        });
+    })();
+</script>
+</body>
+</html>
